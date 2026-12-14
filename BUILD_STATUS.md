@@ -1,8 +1,24 @@
 # Build status
 
-**Next chapter:** ch05 (HTTP & REST API Design). Run `/next`.
+**Next chapter:** ch07 (Clean REST API: TaskFlow Task Manager). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 6 — 2026-12-14 — ch06 Express Fundamentals (Express 5)
+- Created `content/ch06-express.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1–4). Ticket TF-106 (first Express server, request ids, Problem Details errors, 404, async crash). Manifest `file` set.
+- Lessons: Express vs node:http ⚡ · Routing, params and the Express 5 path syntax ⚡ · Middleware, next() and order ⚡ · Error middleware: Express 5 async errors vs 4 ⚡ · Routers, modular routes and the TaskFlow API skeleton. "Start project/api" folded into lesson 5.
+- Started `project/api` (ESM, Express 5.3.0): `src/app.js` (createApp), `src/server.js`, `src/middleware/{requestId,logger,errors}.js`, `src/routes/tasks.js` (in-memory Map: POST/GET/GET :id/DELETE), `smoke.mjs`. `project/.gitignore` ignores node_modules. Run: `cd project/api && npm install && node smoke.mjs`.
+- Steppers: route matching for /tasks/stats, request lifecycle through TaskFlow middleware. Runnable: 15-line middleware engine (verified in Node vm and browser; output matches).
+- Node examples run on v22.23.4 + Express 5.3.0, real output pasted: hello, routes (incl. Express 5 rejecting '/old/*'), order (hanging route + AbortSignal.timeout), errors (sync + async forwarded, req.body undefined), router (mergeParams), smoke.mjs; exercise solutions for query parsing and next('route') also run.
+- Fixed checker bug: `tools/check.mjs` placeholder regex was case-insensitive, so the task status "todo" failed the gate → TODO/TBD now matched case-sensitively.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run block matches, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch06 pages.
+
+### Session 5 — 2026-12-14 — ch05 HTTP & REST API Design
+- Created `content/ch05-http-rest.js` (5 lessons, 14 flashcards, 7 boss Qs; ⚡ on methods/idempotency and status codes). Ticket TF-105 (200-with-error, RPC URLs, duplicate tasks from retries, React CORS error). Manifest `file` set.
+- Lessons: Request and response anatomy · Methods: safe, idempotent and the retry problem ⚡ · Status codes and one consistent error shape (RFC 9457) ⚡ · Resources, versioning, pagination and filtering · CORS and preflight, without the myths. "Consistent error shape" folded into lesson 3.
+- Steppers: life of one API request, Idempotency-Key retry, CORS preflight. Runnable: retry simulator, offset-vs-cursor (both verified in Node vm and in the browser; output matches).
+- Node examples run on v22.23.4 with node:http + built-in fetch, real output pasted: anatomy.mjs, problem.mjs, cors.mjs (content code verified byte-identical to the run files).
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run blocks match, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch05 pages.
 
 ### Session 4 — 2026-12-14 — ch04 npm, Modules & TypeScript for Node
 - Created `content/ch04-npm-modules-ts.js` (4 lessons, 13 flashcards, 7 boss Qs; ⚡ on CJS vs ESM and package.json/semver/npm ci). Ticket TF-104 (mixed modules, CI drift, committed .env, TS for shared task types). Manifest `file` set.

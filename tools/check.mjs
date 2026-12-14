@@ -14,7 +14,7 @@ const errors = [];
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
 const BLOCKS = ["text", "heading", "callout", "diagram", "code", "predict", "quiz", "interviewer", "bughunt", "exercise", "list", "stepper", "table", "refs"];
 const PRIORITIES = ["Must know", "Should know", "Advanced awareness"];
-const PLACEHOLDER = /coming soon|lorem ipsum|\bTODO\b|\bTBD\b/i;
+const isPlaceholder = (s) => /coming soon|lorem ipsum/i.test(s) || /\bTODO\b|\bTBD\b/.test(s); // TODO case-sensitive: "todo" is a task status
 
 function checkChoice(where, options, answer) {
   if (!Array.isArray(options) || options.length < 2) err(where, "needs >= 2 options");
@@ -27,7 +27,7 @@ function checkInterviewer(where, b) {
 for (const m of ctx.window.MANIFEST) {
   if (!m.file) continue;
   const src = await readFile(path.join(root, "content", m.file), "utf8");
-  if (PLACEHOLDER.test(src)) err(m.file, "contains placeholder text");
+  if (isPlaceholder(src)) err(m.file, "contains placeholder text");
   vm.runInContext(src, ctx, { filename: m.file });
   const ch = ctx.COURSE.chapters[m.id];
   if (!ch) { err(m.file, `did not register id ${m.id}`); continue; }
