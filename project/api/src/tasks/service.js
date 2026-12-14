@@ -1,0 +1,46 @@
+import { NotFoundError, ConflictError, ValidationError } from "../errors.js";
+
+// Business rules. Knows nothing about req/res, so it is reusable from a CLI, a queue worker or a test.
+export function createTaskService(repo) {
+  async function get(id) {
+    const task = await repo.findById(id);
+    if (!task) throw new NotFoundError(`Task ${id}`);
+    return task;
+  }
+
+  return {
+    get,
+    create: (dto) => repo.create(dto),
+
+    async list({ status, cursor, limit }) {
+      const afterId = cursor ? decodeCursor(cursor) : 0;
+      const rows = await repo.list({ status, afterId, limit: limit + 1 }); // one extra row tells us if there is a next page
+      const data = rows.slice(0, limit);
+      const nextCursor = rows.length > limit ? encodeCursor(data.at(-1).id) : null;
+      return { data, page: { limit, nextCursor } };
+    },
+
+    async update(id, patch) {
+      const task = await get(id);
+      // Rule from Priya: a done task is frozen; reopen it (status) before renaming it.
+      if (task.status === "done" && patch.title !== undefined && patch.status === undefined) {
+        throw new ConflictError(`Task ${id} is done; reopen it before editing the title`);
+      }
+      return repo.update(id, patch);
+    },
+
+    async remove(id) {
+      if (!(await repo.remove(id))) throw new NotFoundError(`Task ${id}`);
+    },
+  };
+}
+
+// Opaque cursor: clients pass it back, they must not build or parse it.
+const encodeCursor = (id) => Buffer.from(JSON.stringify({ id })).toString("base64url");
+function decodeCursor(cursor) {
+  try {
+    const { id } = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
+    if (Number.isInteger(id) && id >= 0) return id;
+  } catch {}
+  throw new ValidationError([{ field: "cursor", message: "invalid cursor" }]);
+}

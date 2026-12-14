@@ -148,7 +148,7 @@ window.onerror=(m)=>__s('Uncaught '+m);window.onunhandledrejection=(e)=>__s('Unh
   R.interviewer = (b) => {
     const c = el(`<div class="card">
       <div class="meta"><span>🎤 Interviewer says…</span>${b.level ? `<span class="badge">${esc(b.level)}</span>` : ""}${b.priority ? badge(b.priority) : ""}</div>
-      <p class="iv-q">“${esc(b.q)}”</p>
+      <p class="iv-q">“${b.q}”</p>
       <div class="codebar"><button class="primary">⏱ 60-second drill</button><button>Show answer</button><span class="timer hidden"></span></div>
       <div class="answer hidden">
         <div class="iv-section"><b>Spoken answer (30–60 s)</b>${b.short}</div>
@@ -290,7 +290,7 @@ window.onerror=(m)=>__s('Uncaught '+m);window.onunhandledrejection=(e)=>__s('Unh
     const draw = () => {
       if (i >= due.length) { card.innerHTML = `<p>Session done. Reviewed ${due.length} cards. ✅</p>`; updateDuePill(); return; }
       const c = due[i];
-      card.innerHTML = `<div class="meta">${esc(c.ch)} · ${i + 1}/${due.length}</div><p class="iv-q">${esc(c.q)}</p><div class="ans hidden"><hr>${c.a}</div><div class="codebar"><button class="primary">Show answer</button></div>`;
+      card.innerHTML = `<div class="meta">${esc(c.ch)} · ${i + 1}/${due.length}</div><p class="iv-q">${c.q}</p><div class="ans hidden"><hr>${c.a}</div><div class="codebar"><button class="primary">Show answer</button></div>`;
       const bar = card.querySelector(".codebar");
       bar.querySelector("button").onclick = () => {
         card.querySelector(".ans").classList.remove("hidden");
@@ -307,7 +307,7 @@ window.onerror=(m)=>__s('Uncaught '+m);window.onunhandledrejection=(e)=>__s('Unh
     for (const m of window.MANIFEST) {
       const ch = COURSE.chapters[m.id]; if (!ch) continue;
       ch.lessons.forEach((l) => { if (JSON.stringify(l).toLowerCase().includes(needle)) ul.append(el(`<li><a href="#/${ch.id}/${l.id}">${esc(l.title)}</a> <span class="meta">${esc(ch.title)}</span></li>`)); });
-      (ch.boss || []).forEach((b) => { if (JSON.stringify(b).toLowerCase().includes(needle)) ul.append(el(`<li><a href="#/${ch.id}/boss">🎤 ${esc(b.q)}</a> <span class="meta">${esc(ch.title)}</span></li>`)); });
+      (ch.boss || []).forEach((b) => { if (JSON.stringify(b).toLowerCase().includes(needle)) ul.append(el(`<li><a href="#/${ch.id}/boss">🎤 ${esc(b.q.replace(/<[^>]+>/g, ""))}</a> <span class="meta">${esc(ch.title)}</span></li>`)); });
     }
     page.append(ul.children.length ? ul : el(`<p>No matches in the chapters built so far.</p>`));
     setMain(page, "Search");

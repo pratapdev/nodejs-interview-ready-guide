@@ -1,8 +1,25 @@
 # Build status
 
-**Next chapter:** ch07 (Clean REST API: TaskFlow Task Manager). Run `/next`.
+**Next chapter:** ch09 (MongoDB & Mongoose Lab). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 8 — 2026-12-14 — ch08 SQL Databases & Persistence
+- Created `content/ch08-sql.js` (5 lessons, 15 flashcards, 7 boss Qs; ⚡ on lessons 1–4). Ticket TF-108 (data lost on deploy, migrations, parameterized SQL, fast status filter, task+activity atomic, N+1 assignee screen). Manifest `file` set.
+- Lessons: From Map to SQL: driver vs ORM, keys and joins ⚡ · Indexes and EXPLAIN ⚡ · Transactions, ACID and isolation levels ⚡ · Parameterized queries, pooling and the N+1 problem ⚡ · Migrations and Project B on SQLite. Planned "pooling/N+1/parameterized" and "DB vs driver vs ORM" folded into lessons 4 and 1.
+- `project/api` on SQLite: `migrations/001_create_tasks.sql`, `002_tasks_status_index.sql`, `src/db.js` (openDb + 20-line migration runner, schema_migrations, WAL), `src/tasks/sqlite-repository.js` (same interface as Map repo, prepared parameterized statements, RETURNING). `config.dbPath` (env DB_PATH, default taskflow.db); `server.js` uses the SQLite repo; `smoke.mjs` runs on SQLite :memory: (or `memory` arg for the Map repo): identical output. `project/.gitignore` ignores *.db files. Service/controller/routes unchanged.
+- Steppers: LEFT JOIN nested loop, lost update + fixes, migration runner at startup. Runnable: JS join, N+1 vs batch (both verified in Node vm and browser; output matches). Bug hunts: pool.query transaction, sort injection + N+1.
+- Node examples run on v22.23.4 (node:sqlite, SQLite 3.53.4; prints ExperimentalWarning without --no-warnings), real output pasted: joins.mjs (FK enforced by default), explain.mjs (SCAN → SEARCH USING INDEX; comparisons not ms), tx.mjs, inject.mjs, nplus1.mjs, persist.mjs (two runs), smoke.mjs; exercise plans (status,id index, lower(title) expression index) verified. pg examples labelled not run.
+- Fixed renderer bug (all chapters): interviewer/boss `q` and flashcard `q` were HTML-escaped, so `<code>` showed literally (e.g. ch07 boss) → rendered as trusted HTML like D13; search results strip tags.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run blocks match, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch08 pages.
+
+### Session 7 — 2026-12-14 — ch07 Clean REST API: TaskFlow Task Manager
+- Created `content/ch07-clean-api.js` (5 lessons, 14 flashcards, 7 boss Qs; ⚡ on lessons 1–3). Ticket TF-107 (split layers, validation/mass assignment, error classes, cursor paging + status filter, fail-fast config, "done tasks can't be renamed" rule). Manifest `file` set.
+- Lessons: Layers route → controller → service → repository ⚡ · Validation and DTOs ⚡ · Error classes, 404s and one error path ⚡ · Pagination and filtering · Config validation at startup + Project B assembled. "Which layer owns this?" sorter = layer table + quiz + bug hunt.
+- `project/api` refactored (Project B): `src/config.js` (loadConfig, exit 1 on bad env), `src/errors.js` (AppError/ValidationError/NotFoundError/ConflictError), `src/tasks/{routes,controller,validation,service,repository}.js` (factories, repo injected via `createApp({ config, taskRepo })`), removed `src/routes/tasks.js`. `errorHandler` unchanged. `smoke.mjs` now 15 calls (validation, paging, bad cursor, 409, 404s).
+- Steppers: PATCH through the layers, limit+1 cursor paging. Runnable: parseCreateTask, cursor pager (both verified in Node vm and browser; output matches).
+- Node examples run on v22.23.4 + Express 5.3.0, real output pasted: smoke.mjs, svc-demo.mjs (service without HTTP), err-demo.mjs (name/cause), bad-config startup (exit 1). Verified Express 5 simple query parser: repeated keys → array, `filter[x]` not nested.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run blocks match, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch07 pages.
 
 ### Session 6 — 2026-12-14 — ch06 Express Fundamentals (Express 5)
 - Created `content/ch06-express.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1–4). Ticket TF-106 (first Express server, request ids, Problem Details errors, 404, async crash). Manifest `file` set.
