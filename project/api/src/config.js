@@ -8,6 +8,11 @@ export function loadConfig(env = process.env) {
   const maxPageSize = Number(env.MAX_PAGE_SIZE ?? 100);
   if (!Number.isInteger(maxPageSize) || maxPageSize < 1 || maxPageSize > 1000) errors.push(`MAX_PAGE_SIZE must be an integer 1-1000, got "${env.MAX_PAGE_SIZE}"`);
   const dbPath = env.DB_PATH ?? "taskflow.db"; // ":memory:" for tests
+  // JWT signing key: required in production; dev/test get a dummy so the course runs without setup.
+  const jwtSecret = env.JWT_SECRET ?? (nodeEnv === "production" ? "" : "dev-only-dummy-secret-not-for-production-use");
+  if (jwtSecret.length < 32) errors.push("JWT_SECRET must be at least 32 characters");
+  const tokenTtlSec = Number(env.TOKEN_TTL_SEC ?? 900); // 15 min access tokens
+  if (!Number.isInteger(tokenTtlSec) || tokenTtlSec < 60 || tokenTtlSec > 86400) errors.push(`TOKEN_TTL_SEC must be an integer 60-86400, got "${env.TOKEN_TTL_SEC}"`);
   if (errors.length) throw new Error("Invalid config:\n  " + errors.join("\n  "));
-  return Object.freeze({ port, nodeEnv, maxPageSize, dbPath });
+  return Object.freeze({ port, nodeEnv, maxPageSize, dbPath, jwtSecret, tokenTtlSec });
 }

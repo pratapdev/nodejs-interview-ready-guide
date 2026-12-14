@@ -12,10 +12,10 @@ export function createInMemoryTaskRepo() {
       return copy(task);
     },
     async findById(id) { return copy(rows.get(id)); },
-    async list({ status, afterId = 0, limit }) {
+    async list({ ownerId, status, afterId = 0, limit }) {
       const out = [];
       for (const t of rows.values()) {
-        if (t.id <= afterId || (status && t.status !== status)) continue;
+        if (t.id <= afterId || (status && t.status !== status) || (ownerId !== undefined && t.ownerId !== ownerId)) continue;
         out.push(copy(t));
         if (out.length === limit) break;
       }

@@ -5,20 +5,20 @@ import { NotFoundError } from "../errors.js";
 export function createTaskController(service, config) {
   return {
     async list(req, res) {
-      res.json(await service.list(parseListQuery(req.query, config.maxPageSize)));
+      res.json(await service.list(req.user, parseListQuery(req.query, config.maxPageSize)));
     },
     async get(req, res) {
-      res.json(await service.get(parseId(req.params.id)));
+      res.json(await service.get(req.user, parseId(req.params.id)));
     },
     async create(req, res) {
-      const task = await service.create(parseCreateTask(req.body));
+      const task = await service.create(req.user, parseCreateTask(req.body));
       res.status(201).location(`${req.baseUrl}/${task.id}`).json(task);
     },
     async update(req, res) {
-      res.json(await service.update(parseId(req.params.id), parseUpdateTask(req.body)));
+      res.json(await service.update(req.user, parseId(req.params.id), parseUpdateTask(req.body)));
     },
     async remove(req, res) {
-      await service.remove(parseId(req.params.id));
+      await service.remove(req.user, parseId(req.params.id));
       res.status(204).end();
     },
   };

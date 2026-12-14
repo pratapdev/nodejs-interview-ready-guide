@@ -7,9 +7,11 @@ import { createInMemoryTaskRepo } from "./tasks/repository.js";
 import { createTaskService } from "./tasks/service.js";
 import { createTaskController } from "./tasks/controller.js";
 import { createTasksRouter } from "./tasks/routes.js";
+import { createInMemoryUserRepo } from "./auth/users.js";
+import { createAuthRouter, requireAuth } from "./auth/auth.js";
 
 // Builds the app without listening. Dependencies are passed in, so tests (ch12) and SQLite (ch08) can swap the repo.
-export function createApp({ config = loadConfig(), taskRepo = createInMemoryTaskRepo() } = {}) {
+export function createApp({ config = loadConfig(), taskRepo = createInMemoryTaskRepo(), userRepo = createInMemoryUserRepo() } = {}) {
   const tasks = createTaskController(createTaskService(taskRepo), config);
 
   const app = express();
@@ -18,8 +20,9 @@ export function createApp({ config = loadConfig(), taskRepo = createInMemoryTask
   app.use(logger);                           // 2. logs when the response finishes
   app.use(express.json({ limit: "100kb" })); // 3. parse JSON bodies into req.body
   app.get("/health", (req, res) => res.json({ status: "ok" }));
-  app.use("/v1/tasks", createTasksRouter(tasks)); // 4. feature routers
-  app.use(notFound);                         // 5. nothing matched → 404
-  app.use(errorHandler);                     // 6. last: 4-arg error handler
+  app.use("/v1/auth", createAuthRouter({ users: userRepo, config })); // 4. public: register/login
+  app.use("/v1/tasks", requireAuth(config), createTasksRouter(tasks)); // 5. protected: req.user is set
+  app.use(notFound);                         // 6. nothing matched → 404
+  app.use(errorHandler);                     // 7. last: 4-arg error handler
   return app;
 }

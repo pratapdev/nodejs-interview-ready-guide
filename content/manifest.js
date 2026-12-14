@@ -11,7 +11,7 @@ window.MANIFEST = [
   { id: "ch07", day: 3, title: "Clean REST API: TaskFlow Task Manager", file: "ch07-clean-api.js" },
   { id: "ch08", day: 4, title: "SQL Databases & Persistence", file: "ch08-sql.js" },
   { id: "ch09", day: 4, title: "MongoDB & Mongoose Lab", file: "ch09-mongodb.js" },
-  { id: "ch10", day: 4, title: "Authentication & Authorization" },
+  { id: "ch10", day: 4, title: "Authentication & Authorization", file: "ch10-auth.js" },
   { id: "ch11", day: 4, title: "Node.js & Express Security" },
   { id: "ch12", day: 5, title: "Testing & Debugging" },
   { id: "ch13", day: 5, title: "Performance, Scalability & Reliability" },

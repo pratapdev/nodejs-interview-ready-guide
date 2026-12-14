@@ -1,6 +1,6 @@
 # Build status
 
-**Next chapter:** ch10 (Authentication & Authorization). Run `/next`.
+**Next chapter:** ch11 (Node.js & Express Security). Run `/next`.
 
 ## Session log (newest first)
 
