@@ -1,6 +1,6 @@
 # Build status
 
-**Next chapter:** ch13 (Performance, Scalability & Reliability). Run `/next`.
+**Next chapter:** ch14 (Production Readiness & Deployment). Run `/next`.
 
 ## Session log (newest first)
 

@@ -22,5 +22,5 @@ export async function startApp(env = {}, deps = {}) {
     return r.body.accessToken;
   }
   const close = () => new Promise((resolve) => server.close(resolve));
-  return { call, register, close };
+  return { base, call, register, close };
 }

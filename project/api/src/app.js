@@ -10,6 +10,7 @@ import { createTasksRouter } from "./tasks/routes.js";
 import { createInMemoryUserRepo } from "./auth/users.js";
 import { securityHeaders, cors, rateLimit } from "./middleware/security.js";
 import { createAuthRouter, requireAuth } from "./auth/auth.js";
+import { idempotency } from "./middleware/idempotency.js";
 
 // Builds the app without listening. Dependencies are passed in, so tests (ch12) and SQLite (ch08) can swap the repo.
 export function createApp({ config = loadConfig(), taskRepo = createInMemoryTaskRepo(), userRepo = createInMemoryUserRepo() } = {}) {
@@ -24,7 +25,7 @@ export function createApp({ config = loadConfig(), taskRepo = createInMemoryTask
   app.use(express.json({ limit: "100kb" })); // 3. parse JSON bodies into req.body
   app.get("/health", (req, res) => res.json({ status: "ok" }));
   app.use("/v1/auth", rateLimit({ windowMs: 15 * 60_000, max: config.authRateLimit }), createAuthRouter({ users: userRepo, config })); // 4. public: register/login
-  app.use("/v1/tasks", requireAuth(config), createTasksRouter(tasks)); // 5. protected: req.user is set
+  app.use("/v1/tasks", requireAuth(config), createTasksRouter(tasks, { createGuard: idempotency() })); // 5. protected: req.user is set; POST honours Idempotency-Key (ch13)
   app.use(notFound);                         // 6. nothing matched → 404
   app.use(errorHandler);                     // 7. last: 4-arg error handler
   return app;
