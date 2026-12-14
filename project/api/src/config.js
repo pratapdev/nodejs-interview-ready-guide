@@ -13,6 +13,10 @@ export function loadConfig(env = process.env) {
   if (jwtSecret.length < 32) errors.push("JWT_SECRET must be at least 32 characters");
   const tokenTtlSec = Number(env.TOKEN_TTL_SEC ?? 900); // 15 min access tokens
   if (!Number.isInteger(tokenTtlSec) || tokenTtlSec < 60 || tokenTtlSec > 86400) errors.push(`TOKEN_TTL_SEC must be an integer 60-86400, got "${env.TOKEN_TTL_SEC}"`);
+  // Comma-separated browser origins allowed to read responses (the React app). Empty = no cross-origin access.
+  const corsOrigins = (env.CORS_ORIGINS ?? (nodeEnv === "production" ? "" : "http://localhost:5173")).split(",").map((s) => s.trim()).filter(Boolean);
+  const authRateLimit = Number(env.AUTH_RATE_LIMIT ?? 10); // login/register attempts per IP per 15 min
+  if (!Number.isInteger(authRateLimit) || authRateLimit < 1) errors.push(`AUTH_RATE_LIMIT must be a positive integer, got "${env.AUTH_RATE_LIMIT}"`);
   if (errors.length) throw new Error("Invalid config:\n  " + errors.join("\n  "));
-  return Object.freeze({ port, nodeEnv, maxPageSize, dbPath, jwtSecret, tokenTtlSec });
+  return Object.freeze({ port, nodeEnv, maxPageSize, dbPath, jwtSecret, tokenTtlSec, corsOrigins, authRateLimit });
 }
