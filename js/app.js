@@ -117,7 +117,7 @@ window.onerror=(m)=>__s('Uncaught '+m);window.onunhandledrejection=(e)=>__s('Unh
     const c = el(`<div><div>${q}</div><div class="options"></div><div class="explain hidden"></div></div>`);
     const opts = c.querySelector(".options"); const ex = c.querySelector(".explain");
     options.forEach((o, i) => {
-      const btn = el(`<button>${esc(o)}</button>`);
+      const btn = el(`<button>${o}</button>`); // trusted HTML like q (D23)
       btn.onclick = () => {
         if (opts.dataset.done) return; opts.dataset.done = 1;
         opts.children[answer].classList.add("right");

@@ -13,7 +13,7 @@ window.MANIFEST = [
   { id: "ch09", day: 4, title: "MongoDB & Mongoose Lab", file: "ch09-mongodb.js" },
   { id: "ch10", day: 4, title: "Authentication & Authorization", file: "ch10-auth.js" },
   { id: "ch11", day: 4, title: "Node.js & Express Security", file: "ch11-security.js" },
-  { id: "ch12", day: 5, title: "Testing & Debugging" },
+  { id: "ch12", day: 5, title: "Testing & Debugging", file: "ch12-testing.js" },
   { id: "ch13", day: 5, title: "Performance, Scalability & Reliability" },
   { id: "ch14", day: 5, title: "Production Readiness & Deployment" },
   { id: "ch15", day: 6, title: "React + Express Integration & Real-time" },

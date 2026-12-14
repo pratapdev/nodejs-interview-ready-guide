@@ -1,8 +1,17 @@
 # Build status
 
-**Next chapter:** ch12 (Testing & Debugging). Run `/next`.
+**Next chapter:** ch13 (Performance, Scalability & Reliability). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 12 — 2026-12-14 — ch12 Testing & Debugging
+- Created `content/ch12-testing.js` (5 lessons, 14 flashcards, 7 boss Qs; ⚡ on lessons 1, 2, 4). Ticket TF-112 (BOLA regression shipped untested, `npm test` with node:test, retry tested without real waits, green-but-broken test, "Report export failed" with no cause). Manifest `file` set.
+- Lessons: Unit vs integration vs e2e ⚡ · node:test and HTTP integration tests (fetch or Supertest) ⚡ · Mocks, stubs, fakes and fake timers · Async test pitfalls ⚡ · Debugging: inspector, stack traces, error.cause. "Which test type?" = lesson 1 stepper + guided exercise + quiz.
+- `project/api`: `npm test` = `node --test "test/**/*.test.js"` (glob so `test/helpers.js` isn't run as a test file: found by running bare `node --test`). `test/helpers.js` (startApp: listen(0) + fetch, register helper), `token.test.js` (unit, injected `now`), `service.test.js` (unit, in-memory repo fake + `t.mock.method` spy), `tasks.api.test.js` (integration: 401, 201+Location, 422, BOLA GET/PATCH/DELETE, cursor walk). 14/14 pass (~1.6 s); coverage 94% lines via `--experimental-test-coverage`. No new dependencies (Supertest shown as labelled reference). smoke.mjs still passes.
+- Node examples run on v22.23.4, real output pasted: spec reporter run, mocks.test.mjs (MockTimers prints ExperimentalWarning on 22.23), forgot.test.mjs (missing await → ✔ + "asynchronous activity after the test ended"), trace.mjs (async stack + cause), `--inspect-brk` banner; 413 exercise solution run as a test.
+- Steppers: risk → test level, one integration test, lying-test timeline, debugging method. Runnable: fake vs mock, 12-line runner (verified in Node vm and browser; output matches). Bug hunts: fixed port + unclosed server; forEach(async).
+- Fixed renderer bug (all chapters): quiz/predict option text was HTML-escaped, so `<code>` showed literally (ch11, ch12) and ch11's `&lt;` showed as text → options rendered as trusted HTML (D23); checked ch04 `<2.0.0` options still render.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run blocks match, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch12 pages.
 
 ### Session 9 — 2026-12-14 — ch09 MongoDB & Mongoose Lab
 - Created `content/ch09-mongodb.js` (5 lessons, 14 flashcards, 7 boss Qs; ⚡ on lessons 1, 2, 5). Ticket TF-109 (acquired NoteHub runs Mongo: SQL vs Mongo answer for the CTO, unbounded embedded activity, missing list index, `$ne` login injection). Manifest `file` set.
