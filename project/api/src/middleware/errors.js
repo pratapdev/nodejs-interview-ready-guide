@@ -1,4 +1,5 @@
 import { STATUS_CODES } from "node:http";
+import { log } from "./logger.js";
 
 // 404 for unmatched routes + one error handler that answers in Problem Details (RFC 9457, DECISIONS D15).
 export function notFound(req, res, next) {
@@ -9,7 +10,7 @@ export function notFound(req, res, next) {
 export function errorHandler(err, req, res, next) {
   // express.json() sets err.status = 400 on bad JSON and 413 on too-large bodies.
   const status = err.status ?? err.statusCode ?? 500;
-  if (status >= 500) console.error(err);
+  if (status >= 500) log("error", err.message, { requestId: req.id, stack: err.stack });
   if (res.headersSent) return next(err); // let Express close the half-sent response
   res.status(status).type("application/problem+json").json({
     type: "about:blank",

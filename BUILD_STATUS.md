@@ -1,8 +1,16 @@
 # Build status
 
-**Next chapter:** ch14 (Production Readiness & Deployment). Run `/next`.
+**Next chapter:** ch15 (React + Express Integration & Real-time). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 14 — 2026-12-14 — ch14 Production Readiness & Deployment
+- Created `content/ch14-production.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1–3). Ticket TF-114 (free-text logs, /health "ok" while DB down, dropped requests on deploy, 1.2 GB root image, rename migration crashed old pods). Manifest `file` set.
+- Lessons: Observability: structured logs, request ids, metrics and traces ⚡ · Health checks: liveness vs readiness ⚡ · Graceful shutdown: SIGTERM, draining and timeouts ⚡ · Config, secrets and Docker basics · CI/CD, safe migrations and rollback (incl. prod-readiness checklist table). "config & env validation" folded into lesson 4.
+- `project/api`: JSON logger (`log()` + request logger with requestId/status/ms/userId; errors.js logs 5xx as JSON), `/health/live` (+ `/health` alias) and `/health/ready` (injected `ready()`, 503 when false/throwing), graceful shutdown in `server.js` (readiness flip, `Connection: close` while draining, `server.close` + `closeIdleConnections`, unref'd forced exit, `SHUTDOWN_TIMEOUT_MS` validated config), `Dockerfile` + `.dockerignore`, `test/health.test.js`. 18/18 tests pass; smoke.mjs passes.
+- Node examples run on v22.23.4, real output pasted: real server.js logs + simulated SIGTERM (process.emit; Windows can't deliver SIGTERM to a child), shutdown.mjs (found keep-alive keeps close() waiting 3.4 s → Connection: close fix → 0.4 s), als.mjs (AsyncLocalStorage), redact (run block), bad SHUTDOWN_TIMEOUT_MS exit 1, expand migration SQL on node:sqlite. Docker/K8s/GitHub Actions snippets labelled not run (no Docker here).
+- Steppers: graceful shutdown, expand/contract rename. Bug hunts: body-logging middleware, SIGTERM handler order, Dockerfile.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run block matches, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch14 pages.
 
 ### Session 12 — 2026-12-14 — ch12 Testing & Debugging
 - Created `content/ch12-testing.js` (5 lessons, 14 flashcards, 7 boss Qs; ⚡ on lessons 1, 2, 4). Ticket TF-112 (BOLA regression shipped untested, `npm test` with node:test, retry tested without real waits, green-but-broken test, "Report export failed" with no cause). Manifest `file` set.

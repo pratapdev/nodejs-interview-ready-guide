@@ -17,6 +17,8 @@ export function loadConfig(env = process.env) {
   const corsOrigins = (env.CORS_ORIGINS ?? (nodeEnv === "production" ? "" : "http://localhost:5173")).split(",").map((s) => s.trim()).filter(Boolean);
   const authRateLimit = Number(env.AUTH_RATE_LIMIT ?? 10); // login/register attempts per IP per 15 min
   if (!Number.isInteger(authRateLimit) || authRateLimit < 1) errors.push(`AUTH_RATE_LIMIT must be a positive integer, got "${env.AUTH_RATE_LIMIT}"`);
+  const shutdownTimeoutMs = Number(env.SHUTDOWN_TIMEOUT_MS ?? 10_000); // keep below the orchestrator's grace period (Kubernetes default 30 s)
+  if (!Number.isInteger(shutdownTimeoutMs) || shutdownTimeoutMs < 0) errors.push(`SHUTDOWN_TIMEOUT_MS must be a non-negative integer, got "${env.SHUTDOWN_TIMEOUT_MS}"`);
   if (errors.length) throw new Error("Invalid config:\n  " + errors.join("\n  "));
-  return Object.freeze({ port, nodeEnv, maxPageSize, dbPath, jwtSecret, tokenTtlSec, corsOrigins, authRateLimit });
+  return Object.freeze({ port, nodeEnv, maxPageSize, dbPath, jwtSecret, tokenTtlSec, corsOrigins, authRateLimit, shutdownTimeoutMs });
 }
