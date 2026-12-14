@@ -1,8 +1,15 @@
 # Build status
 
-**Next chapter:** ch09 (MongoDB & Mongoose Lab). Run `/next`.
+**Next chapter:** ch10 (Authentication & Authorization). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 9 — 2026-12-14 — ch09 MongoDB & Mongoose Lab
+- Created `content/ch09-mongodb.js` (5 lessons, 14 flashcards, 7 boss Qs; ⚡ on lessons 1, 2, 5). Ticket TF-109 (acquired NoteHub runs Mongo: SQL vs Mongo answer for the CTO, unbounded embedded activity, missing list index, `$ne` login injection). Manifest `file` set.
+- Lessons: Documents vs rows: when to choose MongoDB ⚡ · Embedding vs referencing ⚡ · Indexes and query shape: ESR and explain() · Mongoose schemas, validation and the gotchas · NoSQL injection ⚡. Schema design exercise = lesson 2 exercises.
+- No project code change (D20): TaskFlow stays on SQLite; Mongo/Mongoose code is labelled reference, not run (no MongoDB server on this machine).
+- Steppers: embed-or-reference decision, login request unsafe vs fixed. Runnable: two shapes, ESR index model, schema cast (verified in Node vm and browser; output matches). Node examples run on v22.23.4, real output pasted: shape.mjs, inject.mjs. Bug hunts: unbounded activity array; update validators + CastError; raw $regex + filter spreading.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run blocks match, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch09 pages.
 
 ### Session 8 — 2026-12-14 — ch08 SQL Databases & Persistence
 - Created `content/ch08-sql.js` (5 lessons, 15 flashcards, 7 boss Qs; ⚡ on lessons 1–4). Ticket TF-108 (data lost on deploy, migrations, parameterized SQL, fast status filter, task+activity atomic, N+1 assignee screen). Manifest `file` set.
