@@ -167,6 +167,38 @@ window.onerror=(m)=>__s('Uncaught '+m);window.onunhandledrejection=(e)=>__s('Unh
     return c;
   };
 
+  // Filterable question bank + timed mock mode. b.questions = interviewer fields + topic.
+  R.bank = (b) => {
+    const qs = b.questions;
+    const opt = (xs) => [...new Set(xs)].map((x) => `<option>${esc(x)}</option>`).join("");
+    const c = el(`<div class="card"><div class="callout-title">🗂 ${esc(b.title || "Question bank")}</div>
+      <div class="bank-bar"><input type="search" placeholder="Filter text…" aria-label="Filter questions">
+      <select aria-label="Topic"><option value="">All topics</option>${opt(qs.map((q) => q.topic))}</select>
+      <select aria-label="Level"><option value="">All levels</option>${opt(qs.map((q) => q.level))}</select>
+      <button class="primary">⏱ Timed mock (${b.mock || 5} random)</button></div>
+      <div class="meta bank-count"></div><div class="bank-list"></div></div>`);
+    const [text, topic, level] = c.querySelectorAll("input, select"); const mockBtn = c.querySelector("button");
+    const list = c.querySelector(".bank-list"); const count = c.querySelector(".bank-count");
+    const filtered = () => qs.filter((q) => (!topic.value || q.topic === topic.value) && (!level.value || q.level === level.value)
+      && (!text.value || JSON.stringify(q).toLowerCase().includes(text.value.toLowerCase())));
+    const draw = () => { const f = filtered(); count.textContent = `${f.length} of ${qs.length} questions`; list.innerHTML = ""; f.forEach((q) => list.append(R.interviewer(q))); };
+    text.oninput = topic.onchange = level.onchange = draw;
+    mockBtn.onclick = () => {
+      const pick = filtered().map((q) => [Math.random(), q]).sort((x, y) => x[0] - y[0]).slice(0, b.mock || 5).map((p) => p[1]);
+      let i = 0;
+      const next = () => {
+        list.innerHTML = "";
+        if (i >= pick.length) { count.textContent = "Mock done. Note the questions you hesitated on and re-drill them tomorrow."; const back = el(`<button>Back to the bank</button>`); back.onclick = draw; list.append(back); return; }
+        count.textContent = `Mock question ${i + 1} of ${pick.length}: answer aloud before the timer ends`;
+        const card = R.interviewer(pick[i++]); list.append(card, el(`<button class="primary">Next question ▶</button>`));
+        card.querySelector("button").click(); list.lastChild.onclick = next;
+      };
+      next();
+    };
+    draw();
+    return c;
+  };
+
   R.bughunt = (b) => {
     const c = el(`<div class="card"><div class="callout-title">🐞 Bug hunt</div><div>${b.html || "Find the bug."}</div></div>`);
     c.append(el(`<pre class="codebox"><code>${esc(b.code)}</code></pre>`));

@@ -18,5 +18,5 @@ window.MANIFEST = [
   { id: "ch14", day: 5, title: "Production Readiness & Deployment", file: "ch14-production.js" },
   { id: "ch15", day: 6, title: "React + Express Integration & Real-time", file: "ch15-react-express.js" },
   { id: "ch16", day: 6, title: "System Design Round & NestJS (for Angular devs)", file: "ch16-system-design-nest.js" },
-  { id: "ch17", day: 7, title: "Question Bank, Mock Interviews & Final Revision" }
+  { id: "ch17", day: 7, title: "Question Bank, Mock Interviews & Final Revision", file: "ch17-final-revision.js" }
 ];

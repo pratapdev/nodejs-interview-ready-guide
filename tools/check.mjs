@@ -12,7 +12,7 @@ vm.runInContext(await readFile(path.join(root, "content/manifest.js"), "utf8"), 
 
 const errors = [];
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
-const BLOCKS = ["text", "heading", "callout", "diagram", "code", "predict", "quiz", "interviewer", "bughunt", "exercise", "list", "stepper", "table", "refs"];
+const BLOCKS = ["text", "heading", "callout", "diagram", "code", "predict", "quiz", "interviewer", "bughunt", "exercise", "list", "stepper", "table", "refs", "bank"];
 const PRIORITIES = ["Must know", "Should know", "Advanced awareness"];
 const isPlaceholder = (s) => /coming soon|lorem ipsum/i.test(s) || /\bTODO\b|\bTBD\b/.test(s); // TODO case-sensitive: "todo" is a task status
 
@@ -48,6 +48,7 @@ for (const m of ctx.window.MANIFEST) {
       if (b.type === "quiz") b.questions.forEach((q, n) => checkChoice(`${bw} q${n}`, q.options, q.answer));
       if (b.type === "interviewer") checkInterviewer(bw, b);
       if (b.type === "stepper" && !b.steps?.length) err(bw, "no steps");
+      if (b.type === "bank") b.questions.forEach((q, n) => { checkInterviewer(`${bw} q${n}`, q); if (!q.topic || !q.level) err(`${bw} q${n}`, "bank question needs topic and level"); });
       if (b.type === "code" && !b.run && b.output == null && b.lang !== "bash" && !b.label) err(bw, "non-runnable code needs expected output or a label (mark pseudocode via label)");
     }
     if (!types.includes("quiz")) err(w, "missing quiz");

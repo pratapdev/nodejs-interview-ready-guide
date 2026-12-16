@@ -1,8 +1,15 @@
 # Build status
 
-**Next chapter:** ch17 (Question Bank, Mock Interviews & Final Revision). Run `/next`.
+**Next chapter:** none: all 18 chapters (ch00–ch17) are built. Next step: share via GitHub Pages (see memory/plan).
 
 ## Session log (newest first)
+
+### Session 17 — 2026-12-16 — ch17 Question Bank, Mock Interviews & Final Revision
+- Created `content/ch17-final-revision.js` (5 lessons, 12 flashcards, 7 boss Qs; ⚡ on lessons 1, 3, 4). Ticket TF-117 (sit in on hiring, two mocks with Priya, honest project story, full audit). Manifest `file` set.
+- Lessons: Question bank: fundamentals ⚡ (52 Qs) · Senior scenarios: API, data, security and testing (25 senior + 12 API/DB/security/testing) · JavaScript coding drills ⚡ (16 drills + AbortSignal retry extension) · Mock interviews: technical and senior/behavioural ⚡ (run-sheet stepper, mock 2 table, 10 behavioural Qs, honest project story) · Final revision and readiness checklist (17-row cram sheet, last-24-hours stepper, 16-item checklist).
+- New block type `bank` (D29) in `js/app.js` + `tools/check.mjs` + `.bank-bar` CSS: text/topic/level filters and a timed mock mode (random N from the current filter, auto-started 60 s drill, Next question).
+- Verified: all 17 drill/extension solutions + the runnable block run in Node vm with outputs matching (scratch verify17.mjs); fixed the LRU drill printing bare `undefined` (browser runner drops it). order.mjs/.cjs and lag.mjs run on Node 22.23.4, real output pasted; `npm test` in project/api 18/18.
+- Checks: `node tools/check.mjs` passes (all 18 chapters = full audit); browser: 5 lessons + boss render, no console errors, bank filters (Express 8, Express+Senior 0, "jwt" 1), mock runs 8 questions to "Mock done", Run block output matches; mobile 375 px no horizontal overflow on all ch17 pages.
 
 ### Session 16 — 2026-12-16 — ch16 System Design Round & NestJS
 - Created `content/ch16-system-design-nest.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1, 2, 4). Ticket TF-116 (40k-user customer, share links, notifications, multi-instance live updates, "12 microservices" proposal, NestJS question). Manifest `file` set.
