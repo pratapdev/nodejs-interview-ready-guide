@@ -39,6 +39,7 @@ Block types (rendered by `js/app.js`; add a new type there only if truly needed,
 | `table` | `head[]`, `rows[][]` |
 | `quiz` | `questions[{q, options[], answer, explain}]` (3–6) |
 | `refs` | `links[{title, url}]`: official docs only |
+| `bank` | `title`, `mock` (count), `questions[]` = interviewer fields + `topic`, `level`: filterable bank with timed mock mode (D29) |
 
 ## Lesson template (order)
 1. `predict` puzzle **first** (retrieval before reading) when the topic allows
