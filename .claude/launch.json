@@ -1,6 +1,8 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "course", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs"], "port": 5173 }
+    { "name": "course", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs"], "port": 5173 },
+    { "name": "api", "runtimeExecutable": "node", "runtimeArgs": ["project/api/src/server.js"], "port": 3000 },
+    { "name": "web", "runtimeExecutable": "npx", "runtimeArgs": ["--prefix", "project/web", "vite", "project/web", "--port", "5174", "--strictPort"], "port": 5174 }
   ]
 }

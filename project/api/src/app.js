@@ -1,4 +1,5 @@
 import express from "express";
+import { EventEmitter } from "node:events";
 import { loadConfig } from "./config.js";
 import { requestId } from "./middleware/requestId.js";
 import { logger } from "./middleware/logger.js";
@@ -11,11 +12,13 @@ import { createInMemoryUserRepo } from "./auth/users.js";
 import { securityHeaders, cors, rateLimit } from "./middleware/security.js";
 import { createAuthRouter, requireAuth } from "./auth/auth.js";
 import { idempotency } from "./middleware/idempotency.js";
+import { taskStream } from "./tasks/stream.js";
 
 // Builds the app without listening. Dependencies are passed in, so tests (ch12) and SQLite (ch08) can swap the repo.
 // `ready()` answers the readiness probe (ch14): server.js passes a DB ping + "not shutting down" check.
-export function createApp({ config = loadConfig(), taskRepo = createInMemoryTaskRepo(), userRepo = createInMemoryUserRepo(), ready = () => true } = {}) {
-  const tasks = createTaskController(createTaskService(taskRepo), config);
+export function createApp({ config = loadConfig(), taskRepo = createInMemoryTaskRepo(), userRepo = createInMemoryUserRepo(), ready = () => true, events = new EventEmitter() } = {}) {
+  events.setMaxListeners(0); // one listener per open SSE stream; the default warning at 10 would be noise
+  const tasks = createTaskController(createTaskService(taskRepo, events), config);
 
   const app = express();
   app.disable("x-powered-by");
@@ -31,7 +34,7 @@ export function createApp({ config = loadConfig(), taskRepo = createInMemoryTask
     res.status(ok ? 200 : 503).json({ status: ok ? "ready" : "not ready" });
   });
   app.use("/v1/auth", rateLimit({ windowMs: 15 * 60_000, max: config.authRateLimit }), createAuthRouter({ users: userRepo, config })); // 4. public: register/login
-  app.use("/v1/tasks", requireAuth(config), createTasksRouter(tasks, { createGuard: idempotency() })); // 5. protected: req.user is set; POST honours Idempotency-Key (ch13)
+  app.use("/v1/tasks", requireAuth(config), createTasksRouter(tasks, { createGuard: idempotency(), stream: taskStream(events) })); // 5. protected: req.user is set; POST honours Idempotency-Key (ch13); /events = SSE (ch15)
   app.use(notFound);                         // 6. nothing matched → 404
   app.use(errorHandler);                     // 7. last: 4-arg error handler
   return app;

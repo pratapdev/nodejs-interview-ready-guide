@@ -4,6 +4,7 @@ import { openDb } from "./db.js";
 import { createSqliteTaskRepo } from "./tasks/sqlite-repository.js";
 import { createSqliteUserRepo } from "./auth/users.js";
 import { log } from "./middleware/logger.js";
+import { EventEmitter } from "node:events";
 
 let config, db;
 try {
@@ -16,7 +17,8 @@ try {
 
 let shuttingDown = false;
 const ready = () => !shuttingDown && db.prepare("SELECT 1 AS ok").get().ok === 1;
-const app = createApp({ config, taskRepo: createSqliteTaskRepo(db), userRepo: createSqliteUserRepo(db), ready });
+const events = new EventEmitter(); // task change events for the SSE stream (ch15)
+const app = createApp({ config, taskRepo: createSqliteTaskRepo(db), userRepo: createSqliteUserRepo(db), ready, events });
 
 const server = app.listen(config.port, (err) => {
   if (err) throw err; // Express 5: listen errors (e.g. EADDRINUSE) arrive here
@@ -43,6 +45,7 @@ function shutdown(signal) {
     process.exitCode = 0;                    // let the event loop drain instead of process.exit()
   });
   server.closeIdleConnections();             //    idle keep-alive sockets would otherwise hold close() open
+  events.emit("shutdown");                   //    SSE streams never finish on their own: end them (clients reconnect elsewhere) (ch15)
 }
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);

@@ -1,7 +1,9 @@
 import { NotFoundError, ConflictError, ValidationError } from "../errors.js";
 
 // Business rules. Knows nothing about req/res, so it is reusable from a CLI, a queue worker or a test.
-export function createTaskService(repo) {
+export function createTaskService(repo, events = { emit() {} }) {
+  // events: optional EventEmitter; every change is announced as "task" so the SSE stream (ch15) can push it.
+  const announce = (type, task) => { events.emit("task", { type, task }); return task; };
   // Authorization: members see only their own tasks, admins see all. Someone else's task answers 404,
   // not 403, so the API doesn't confirm that another user's task id exists.
   const canSee = (user, task) => user.role === "admin" || task.ownerId === user.id;
@@ -13,7 +15,7 @@ export function createTaskService(repo) {
 
   return {
     get,
-    create: (user, dto) => repo.create({ ...dto, ownerId: user.id }), // owner comes from the token, never the body
+    create: async (user, dto) => announce("created", await repo.create({ ...dto, ownerId: user.id })), // owner comes from the token, never the body
 
     async list(user, { status, cursor, limit }) {
       const afterId = cursor ? decodeCursor(cursor) : 0;
@@ -29,12 +31,13 @@ export function createTaskService(repo) {
       if (task.status === "done" && patch.title !== undefined && patch.status === undefined) {
         throw new ConflictError(`Task ${id} is done; reopen it before editing the title`);
       }
-      return repo.update(id, patch);
+      return announce("updated", await repo.update(id, patch));
     },
 
     async remove(user, id) {
-      await get(user, id); // ownership check first
+      const task = await get(user, id); // ownership check first
       if (!(await repo.remove(id))) throw new NotFoundError(`Task ${id}`);
+      announce("deleted", { id, ownerId: task.ownerId });
     },
   };
 }

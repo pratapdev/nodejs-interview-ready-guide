@@ -1,8 +1,17 @@
 # Build status
 
-**Next chapter:** ch15 (React + Express Integration & Real-time). Run `/next`.
+**Next chapter:** ch16 (System Design Round & NestJS). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 15 — 2026-12-16 — ch15 React + Express Integration & Real-time
+- Created `content/ch15-react-express.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1–3). Ticket TF-115 (scattered fetch, Monday CORS errors, JWT in localStorage, blank list after expiry, filter race, slow checkbox, live updates). Manifest `file` set.
+- Lessons: One API client: base URL, errors and UI states ⚡ · CORS locally, the dev proxy, and production origins ⚡ · Auth in the SPA: where the token lives, 401s and expiry ⚡ · Pagination, filter races and optimistic updates · Real-time: polling, SSE and WebSockets. Planned "end-to-end request walkthrough" = lesson 2 stepper (proxy vs direct) + lesson 5 stepper.
+- `project/api`: `src/tasks/stream.js` (`GET /v1/tasks/events` SSE: per-user filter, heartbeat, cleanup on close, `Connection: close`), service emits `task` events via injected EventEmitter (`createApp({ events })`), route before `/:id`, `server.js` emits `shutdown` to end streams. 18/18 API tests still pass.
+- `project/web` started (Project C): Vite 8 + React 19, `src/api.js` (framework-free client: ApiError w/ Problem Details, 401 → onUnauthorized, Idempotency-Key, fetch-based SSE reader), `src/App.jsx` (in-memory token, login/register, filter w/ AbortController, cursor "Load more", optimistic create/toggle with rollback, live SSE with reconnect), `vite.config.js` proxy `/v1` → :3000, `test/client.test.js` contract test vs real API (2/2 pass), `sse-raw.mjs`, `shutdown-sse.mjs`. `.claude/launch.json` gains `api` and `web` (port 5174 so it doesn't clash with the course). `project/.gitignore` ignores dist/.
+- Found by running: ended SSE stream left a keep-alive socket holding `server.close()` → `Connection: close` on stream responses (3 real runs pasted).
+- Verified: `npx vite build` OK; React app in browser via Vite proxy: register, optimistic add, toggle, task created from another client appeared live via SSE, no console errors. Runnable blocks (race, optimistic, SSE parser) verified in Node and browser; outputs match.
+- Checks: `node tools/check.mjs` passed; browser: 5 lessons + boss render, run blocks match, stepper reaches end, quiz feedback works, no console errors; mobile 375 px no horizontal overflow on all ch15 pages.
 
 ### Session 14 — 2026-12-14 — ch14 Production Readiness & Deployment
 - Created `content/ch14-production.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1–3). Ticket TF-114 (free-text logs, /health "ok" while DB down, dropped requests on deploy, 1.2 GB root image, rename migration crashed old pods). Manifest `file` set.
