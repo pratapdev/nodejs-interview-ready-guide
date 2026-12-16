@@ -1,8 +1,15 @@
 # Build status
 
-**Next chapter:** ch16 (System Design Round & NestJS). Run `/next`.
+**Next chapter:** ch17 (Question Bank, Mock Interviews & Final Revision). Run `/next`.
 
 ## Session log (newest first)
+
+### Session 16 — 2026-12-16 — ch16 System Design Round & NestJS
+- Created `content/ch16-system-design-nest.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1, 2, 4). Ticket TF-116 (40k-user customer, share links, notifications, multi-instance live updates, "12 microservices" proposal, NestJS question). Manifest `file` set.
+- Lessons: How to run a system-design answer ⚡ · Design: URL shortener ⚡ · Design: notification service and chat/real-time · Monolith vs microservices ⚡ · NestJS mapped to Angular. Planned notification and chat lessons merged into one; "design decision trees" = framework stepper + notification stepper + Nest pipeline stepper.
+- `project/api/docs/DESIGN.md`: scale-out design (per-process stores → Redis/Postgres, share links, outbox notifications, stay modular monolith, no Nest rewrite). No runtime code changed (D28).
+- Ran with node: base62.mjs, notify.mjs, di.mjs (real output pasted); browser calculator `run: true` output checked. NestJS code labelled reference. Verified Nest 11 → Express 5 default via docs.nestjs.com/v11/migration-guide.
+- Checks: `node tools/check.mjs` passes; all 5 lessons + boss render at #/ch16, no console errors; Run block, stepper, mobile width OK.
 
 ### Session 15 — 2026-12-16 — ch15 React + Express Integration & Real-time
 - Created `content/ch15-react-express.js` (5 lessons, 13 flashcards, 7 boss Qs; ⚡ on lessons 1–3). Ticket TF-115 (scattered fetch, Monday CORS errors, JWT in localStorage, blank list after expiry, filter race, slow checkbox, live updates). Manifest `file` set.
